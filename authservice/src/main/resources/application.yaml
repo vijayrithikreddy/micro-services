@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: AUTH-SERVICE
+
+jwt:
+  validity:
+    accessToken: 3600000
+    refreshToken: 2592000000
+
+  secret: jwt-secret-code
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    hostname: localhost
+
+server:
+  port: 8082
