@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: user_db
+    ports:
+      - "3307:3306"
+    networks:
+      - microservice-network
+
+  mongodb:
+    image: mongo:8
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    networks:
+      - microservice-network
+
+  eureka-service:
+    build:
+      context: ./eurekaservice
+      dockerfile: Dockerfile
+    container_name: eureka-service
+    ports:
+      - "8761:8761"
+    networks:
+      - microservice-network
+
+  api-gateway:
+    build:
+      context: ./apigateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - eureka-service
+    networks:
+      - microservice-network
+
+  auth-service:
+    build:
+      context: ./authservice
+      dockerfile: Dockerfile
+    container_name: auth-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - eureka-service
+    networks:
+      - microservice-network
+
+  user-service:
+    build:
+      context: ./userservice
+      dockerfile: Dockerfile
+    container_name: user-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - eureka-service
+      - mysql
+    networks:
+      - microservice-network
+
+  product-service:
+    build:
+      context: ./productservice
+      dockerfile: Dockerfile
+    container_name: product-service
+    ports:
+      - "8091:8091"
+    depends_on:
+      - eureka-service
+      - mongodb
+    networks:
+      - microservice-network
+
+networks:
+  microservice-network:
+    driver: bridge
